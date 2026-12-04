@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Log in · SoilWatch{% endblock %}
+{% block content %}
+<section class="login card">
+  <h1>Log in</h1>
+  <p class="muted">Soil moisture monitoring for your growing zones.</p>
+  <form method="post">
+    <label>Email <input type="email" name="email" value="{{ email }}" required autofocus></label>
+    <label>Password <input type="password" name="password" required></label>
+    <button type="submit" class="primary">Log in</button>
+  </form>
+</section>
+{% endblock %}

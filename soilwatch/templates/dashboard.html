@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · SoilWatch{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="60">{% endblock %}
+{% block content %}
+<h1>Zones</h1>
+{% set dry = zones | selectattr('display_status', 'equalto', 'Dry') | list %}
+{% if dry %}
+<p class="banner dry">▼ {{ dry | length }} zone{{ '' if dry|length == 1 else 's' }} need{{ 's' if dry|length == 1 else '' }} attention</p>
+{% else %}
+<p class="banner ok">No zones are Dry right now.</p>
+{% endif %}
+
+<div class="grid">
+  {% for z in zones %}
+  <a class="card zone status-{{ z.display_status | lower | replace(' ', '-') }}" href="{{ url_for('main.zone', sensor_id=z.sensor_id) }}">
+    <div class="zone-head"><span class="zone-name">{{ z.zone_name }}</span><span class="site">{{ z.site_name }}</span></div>
+    <div class="status"><span class="sym" aria-hidden="true">{{ z.symbol }}</span> {{ z.display_status }}</div>
+    {% if z.display_status == 'No data' %}
+      <div class="value">—</div>
+      <div class="meta">Last reading: {{ z.recorded_at.replace('T', ' ').replace('Z', ' UTC') if z.recorded_at else 'never' }}.
+        Check controller {{ z.device_id }} power and Wi-Fi.</div>
+    {% else %}
+      <div class="value">{{ '%.1f' | format(z.moisture_pct) }}%</div>
+      <div class="meta">Recorded {{ z.recorded_at.replace('T', ' ').replace('Z', ' UTC') }}<br>
+        Dry below {{ z.dry_below | round(0) | int }}% · Wet above {{ z.wet_above | round(0) | int }}%</div>
+    {% endif %}
+  </a>
+  {% else %}
+  <p class="muted">No zones are linked to your account yet.</p>
+  {% endfor %}
+</div>
+
+<section class="card">
+  <h2>Recent alerts sent to you</h2>
+  {% if alerts %}
+  <ul class="alerts">
+    {% for a in alerts %}<li><strong>{{ a.zone_name }}</strong> went Dry ({{ '%.1f' | format(a.moisture_pct) }}%) — email sent {{ a.created_at.replace('T', ' ').replace('Z', ' UTC') }}</li>{% endfor %}
+  </ul>
+  {% else %}<p class="muted">No alerts yet.</p>{% endif %}
+</section>
+<p class="muted small">Weather forecast panel arrives in Iteration 2. Page refreshes every minute.</p>
+{% endblock %}

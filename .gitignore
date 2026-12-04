@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+instance/
+.buffer_*.json
+.pytest_cache/
+firmware/**/secrets.h

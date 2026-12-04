@@ -1,0 +1,24 @@
+Summary,Issue Type,Status,Priority,Sprint,Story Points,Labels,Description,Assignee
+Confirm Iteration 1 scope and acceptance criteria with client,Task,Done,High,SW Sprint 1,2,planning,"Agree FR1-FR3, FR5, FR7 (basic) and NFR2 as Iteration 1 scope; record acceptance criteria per requirement ID.",Aasish Chaulagain
+Set up GitHub repo with main/develop branches and PR rules,Task,Done,High,SW Sprint 1,1,devops,"Protect main; feature/<key>-name branches; one review before merge into develop.",Aasish Chaulagain
+Design reading message format and device authentication,Story,Done,High,SW Sprint 1,3,"FR1,FR2","As a developer I need one message schema (device_id, sensor_id, raw_value, recorded_at, message_id) shared by firmware and simulator. Device key sent in X-Device-Key and stored hashed.",Resham Bista
+Create database schema from logical ERD (SQLite dev + MySQL DDL),Story,Done,High,SW Sprint 1,5,"FR2,NFR5","Tables site, user, user_site, device, sensor, calibration, threshold, reading, alert, ingest_log with FKs, CHECK constraints and UNIQUE(sensor_id, recorded_at).",Sonam Dechen
+Build simulated ESP32 controller with edge buffering,Story,Done,High,SW Sprint 1,5,"FR1,NFR2","Simulator produces drying curves for 3 zones every 15 min (accelerated for demo), buffers to disk when offline and re-sends oldest first.",Resham Bista
+Draft ESP32 firmware sketch (ADC read + HTTPS post + RAM buffer),Story,Done,Medium,SW Sprint 1,3,FR1,"Arduino sketch for 3 capacitive sensors on ADC1 pins. Not yet flashed; bench test in Iteration 2.",Resham Bista
+Ingestion API: validate, de-duplicate, calibrate and classify,Story,Done,Highest,SW Sprint 2,8,"FR2,FR3,NFR2","POST /api/readings. Reject bad format, out-of-range ADC, future timestamps, unknown sensors; acknowledge duplicates; store raw + calibrated value with calibration and threshold version; log every outcome.",Resham Bista
+Unit tests for calibration and threshold boundaries,Task,Done,High,SW Sprint 2,2,"FR3,testing","Parametrised tests: 44.9 Dry, 45.0 Normal, 80.0 Normal, 80.1 Wet; clamping below 0 and above 100.",Aasish Chaulagain
+Dry alert service with cooldown (email),Story,Done,High,SW Sprint 2,5,FR5,"Email growers on transition to Dry; 60-minute cooldown; no alert for buffered readings older than 2 h or arriving out of order; failed deliveries recorded.",Resham Bista
+Login with hashed passwords and grower/admin roles,Story,Done,High,SW Sprint 2,5,"FR7,NFR4","Session login; generic error message; growers see only linked sites; zone pages on other sites return 404.",Sonam Dechen
+Dashboard: zone cards with status text + symbol + colour,Story,Done,High,SW Sprint 2,5,"FR3,NFR3","Dry zones first; recorded time on every card; 'No data' after 45 min without a reading; attention banner; recent alerts list.",Nitesh Neupane
+Zone detail page with history chart and threshold lines,Story,Done,Medium,SW Sprint 2,3,FR6,"6 h / 24 h / 3 days / 7 days ranges; dashed Dry and Wet threshold lines; latest readings table.",Nitesh Neupane
+Integration tests for ingestion alerts and access control,Task,Done,High,SW Sprint 2,3,testing,"32 automated tests pass (pytest).",Aasish Chaulagain
+Iteration 1 report and demo preparation,Task,In Progress,High,SW Sprint 2,3,documentation,"Technical report (2000 words), slides, demo script.",Aasish Chaulagain
+Weather client with 30-minute cache and snapshot,Story,To Do,High,SW Sprint 3,5,"FR4,NFR6","Forecast shown as advisory below zone cards; failure shown separately; count API calls over 24 h.",Nitesh Neupane
+Admin page: versioned thresholds,Story,To Do,High,SW Sprint 3,5,FR8,"Admin-only page; 'Save new version' creates a new threshold row; new readings use it.",Sonam Dechen
+Admin page: versioned calibration,Story,To Do,Medium,SW Sprint 3,3,NFR5,"Calibration changes without code; history keeps old version.",Sonam Dechen
+Account management (create / disable / assign site),Story,To Do,Medium,SW Sprint 3,5,FR9,"Admin creates, disables and assigns users to sites.",Sonam Dechen
+MQTT broker with TLS and bridge to ingestion service,Story,To Do,High,SW Sprint 3,5,"FR1,NFR4","Mosquitto with TLS; bridge subscribes and calls the same ingestion function.",Resham Bista
+Migrate to MySQL and deploy to cloud host,Task,To Do,Medium,SW Sprint 4,3,devops,"Use schema_mysql.sql; environment-based configuration.",Sonam Dechen
+Bench test ESP32 with capacitive sensors and calibrate,Story,To Do,High,SW Sprint 4,5,"FR1,NFR5","Measure dry and wet raw values per sensor; compare with reference measurement; target within 5 percentage points.",Resham Bista
+Seven-day soak test (99% of expected readings),Task,To Do,High,SW Sprint 4,3,"testing,NFR2","Run controller for 7 days; report received vs expected readings.",Aasish Chaulagain
+Usability test with five participants (SUS >= 68),Task,To Do,Medium,SW Sprint 5,3,"testing,NFR3","Tasks: find Dry zone, last reading time, forecast, last week's history, missing data.",Aasish Chaulagain

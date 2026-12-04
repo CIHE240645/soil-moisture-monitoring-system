@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ sensor.zone_name }} · SoilWatch{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('main.dashboard') }}">← All zones</a></p>
+<h1>{{ sensor.zone_name }}</h1>
+{% if summary %}
+<div class="card zone wide status-{{ summary.display_status | lower | replace(' ', '-') }}">
+  <div class="status"><span class="sym" aria-hidden="true">{{ summary.symbol }}</span> {{ summary.display_status }}</div>
+  {% if summary.display_status != 'No data' %}
+  <div class="value">{{ '%.1f' | format(summary.moisture_pct) }}%</div>
+  <div class="meta">Recorded {{ summary.recorded_at.replace('T', ' ').replace('Z', ' UTC') }}</div>
+  {% if summary.display_status == 'Dry' %}<p><strong>Attention required:</strong> moisture is below the Dry threshold of {{ summary.dry_below | round(0) | int }}%.</p>{% endif %}
+  {% else %}
+  <div class="meta">No recent reading. Check controller {{ sensor.device_id }} power and Wi-Fi.</div>
+  {% endif %}
+</div>
+{% endif %}
+
+<section class="card">
+  <h2>Moisture history</h2>
+  <p class="range">Show:
+    {% for h, label in [(6, '6 h'), (24, '24 h'), (72, '3 days'), (168, '7 days')] %}
+      <a href="?hours={{ h }}" {% if h == hours %}class="active"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </p>
+  {{ chart | safe }}
+  {% if threshold %}<p class="muted small">Threshold version {{ threshold.version }} in force.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Latest readings</h2>
+  <table>
+    <thead><tr><th>Recorded (UTC)</th><th>Moisture</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for p in points %}
+      <tr><td>{{ p.recorded_at.replace('T', ' ').replace('Z', '') }}</td><td>{{ '%.1f' | format(p.moisture_pct) }}%</td><td class="st-{{ p.status | lower }}">{{ p.status }}</td></tr>
+    {% else %}
+      <tr><td colspan="3" class="muted">No readings in this period.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
