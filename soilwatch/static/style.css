@@ -48,3 +48,42 @@ table { width: 100%; border-collapse: collapse; } th, td { text-align: left; pad
 .chart .thr-wet { stroke: var(--wet); stroke-dasharray: 6 4; stroke-width: 1.5; }
 .wide .value { font-size: 2.6rem; }
 @media (max-width: 600px) { .who { display: none; } main { padding: 1rem; } }
+/* Add Zone form */
+.zone-manager {
+    margin-bottom: 20px;
+    padding: 15px;
+}
+
+.zone-manager summary {
+    color: #16803c;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.zone-manager form {
+    display: grid;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+/* Zone card layout */
+.zone-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Delete Zone button */
+.delete-zone {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    width: 100%;
+}
+
+.delete-zone:hover {
+    background-color: #b02a37;
+}
