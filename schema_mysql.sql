@@ -15,7 +15,7 @@ CREATE TABLE user (
     password_hash  VARCHAR(255) NOT NULL,
     role           ENUM('grower','admin') NOT NULL,
     is_active      BOOLEAN NOT NULL DEFAULT TRUE,
-    created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE user_site (
