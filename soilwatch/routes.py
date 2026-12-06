@@ -8,7 +8,8 @@ from flask import Blueprint, abort, current_app, g, jsonify, render_template, re
 from .alerts import process_alert
 from .auth import login_required, user_site_ids
 from .db import from_iso, get_db, utc_now
-from .ingestion import IngestError, ingest
+from .ingestion import IngestError, ingest 
+
 
 bp = Blueprint("main", __name__)
 
