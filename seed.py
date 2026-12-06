@@ -57,4 +57,4 @@ if __name__ == "__main__":
         Path(app.config["DATABASE"]).unlink(missing_ok=True)
         app = create_app()
     with app.app_context():
-        seed() aasish 
+        seed()
