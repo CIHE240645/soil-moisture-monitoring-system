@@ -1,7 +1,9 @@
 """Web dashboard, zone detail page and JSON API."""
 from datetime import timedelta
+import secrets
+import sqlite3
 
-from flask import Blueprint, abort, current_app, g, jsonify, render_template, request
+from flask import Blueprint, abort, current_app, g, jsonify, render_template, request, flash, redirect, session, url_for
 
 from .alerts import process_alert
 from .auth import login_required, user_site_ids
@@ -99,9 +101,71 @@ def dashboard():
            WHERE a.recipient_id = ? ORDER BY a.created_at DESC LIMIT 5""",
         (g.user["user_id"],),
     ).fetchall()
-    return render_template("dashboard.html", zones=zones, alerts=alerts)
+    devices = [d for d in get_db().execute(
+        "SELECT d.*, st.name AS site_name FROM device d JOIN site st ON st.site_id=d.site_id"
+    ) if d["site_id"] in user_site_ids(g.user)]
+    token = session.setdefault("zone_csrf", secrets.token_hex(32))
+    return render_template("dashboard.html", zones=zones, alerts=alerts, devices=devices, token=token)
+def check_zone_token():
+    token = session.get("zone_csrf")
+    if not token or not secrets.compare_digest(token, request.form.get("csrf", "")):
+        abort(403)
 
 
+@bp.post("/zones/add")
+@login_required
+def add_zone():
+    check_zone_token()
+    db = get_db()
+    name = request.form.get("zone_name", "").strip()
+    device_id = request.form.get("device_id", "")
+    channel = request.form.get("channel", type=int)
+    device = db.execute("SELECT * FROM device WHERE device_id=?", (device_id,)).fetchone()
+
+    if device is None or device["site_id"] not in user_site_ids(g.user):
+        abort(404)
+
+    if not name or len(name) > 80 or channel not in range(1, 5):
+        flash("Enter a valid zone name and channel 1-4.")
+        return redirect(url_for("main.dashboard"))
+
+    sensor_id = request.form.get("sensor_id", "").strip()
+
+    if not sensor_id or len(sensor_id) > 80 or not all(c.isascii() and (c.isalnum() or c in "-_") for c in sensor_id):
+        flash("Enter a valid sensor ID.")
+        return redirect(url_for("main.dashboard"))
+
+    try:
+        with db:
+            db.execute("INSERT INTO sensor (sensor_id, device_id, zone_name, channel) VALUES (?,?,?,?)", (sensor_id, device_id, name, channel))
+            db.execute("INSERT INTO calibration (sensor_id, version, dry_raw, wet_raw, created_by) VALUES (?,1,3000,1300,?)", (sensor_id, g.user["user_id"]))
+            db.execute("INSERT INTO threshold (sensor_id, version, dry_below, wet_above, created_by) VALUES (?,1,45,80,?)", (sensor_id, g.user["user_id"]))
+    except sqlite3.IntegrityError:
+        flash("Sensor ID or channel already in use.")
+    else:
+        flash("Zone added successfully.")
+
+    return redirect(url_for("main.dashboard"))
+@bp.post("/zones/<sensor_id>/delete")
+@login_required
+def delete_zone(sensor_id):
+    check_zone_token()
+    db = get_db()
+
+    sensor = db.execute(
+        "SELECT d.site_id FROM sensor s JOIN device d ON d.device_id=s.device_id WHERE s.sensor_id=?",
+        (sensor_id,)
+    ).fetchone()
+
+    if sensor is None or sensor["site_id"] not in user_site_ids(g.user):
+        abort(404)
+
+    with db:
+        for table in ("alert", "reading", "threshold", "calibration", "sensor"):
+            db.execute(f"DELETE FROM {table} WHERE sensor_id=?", (sensor_id,))
+
+    flash("Zone deleted successfully.")
+    return redirect(url_for("main.dashboard"))
 @bp.route("/zone/<sensor_id>")
 @login_required
 def zone(sensor_id):
