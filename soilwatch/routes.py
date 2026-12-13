@@ -215,3 +215,4 @@ def api_zones():
 @bp.route("/health")
 def health():
     return jsonify(ok=True)
+add
