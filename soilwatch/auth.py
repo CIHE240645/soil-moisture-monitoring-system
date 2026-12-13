@@ -1,10 +1,11 @@
 """Login, sessions and role/site-based access control (FR7, basic version)."""
 from functools import wraps
+import sqlite3
+import secrets
 
 from flask import (Blueprint, abort, flash, g, redirect, render_template, request,
                    session, url_for)
-from werkzeug.security import check_password_hash
-
+from werkzeug.security import check_password_hash, generate_password_hash
 from .db import get_db
 
 bp = Blueprint("auth", __name__)
