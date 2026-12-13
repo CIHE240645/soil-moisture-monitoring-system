@@ -72,9 +72,77 @@ def login():
             target = url_for("main.dashboard")
         return redirect(target)
     return render_template("login.html", email="")
+  
 
 
 @bp.route("/logout", methods=["POST"])
 def logout():
     session.clear()
     return redirect(url_for("auth.login"))
+
+
+@bp.route("/register", methods=["GET", "POST"])
+def register():
+    token = session.setdefault("register_csrf", secrets.token_hex(32))
+
+    if request.method == "POST":
+        if not secrets.compare_digest(
+            token, request.form.get("csrf_token", "")
+        ):
+            abort(400)
+
+        full_name = request.form.get("full_name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        confirm = request.form.get("confirm_password", "")
+        site_name = request.form.get("site_name", "").strip()
+
+        if not full_name or not email or not site_name:
+            flash("Please complete all fields.")
+
+        elif "@" not in email or len(email) > 254:
+            flash("Please enter a valid email address.")
+
+        elif len(password) < 8 or len(password) > 128:
+            flash("Password must contain 8 to 128 characters.")
+
+        elif password != confirm:
+            flash("Passwords do not match.")
+
+        else:
+            db = get_db()
+
+            try:
+                with db:
+                    cursor = db.execute(
+                        """INSERT INTO user
+                        (email, full_name, password_hash, role)
+                        VALUES (?, ?, ?, ?)""",
+                        (email, full_name,
+                         generate_password_hash(password), "grower")
+                    )
+
+                    user_id = cursor.lastrowid
+
+                    cursor = db.execute(
+                        "INSERT INTO site (name) VALUES (?)",
+                        (site_name,)
+                    )
+
+                    site_id = cursor.lastrowid
+
+                    db.execute(
+                        """INSERT INTO user_site
+                        (user_id, site_id) VALUES (?, ?)""",
+                        (user_id, site_id)
+                    )
+
+            except sqlite3.IntegrityError:
+                flash("Unable to register. Email may already exist.")
+
+            else:
+                session.pop("register_csrf", None)
+                flash("Account created successfully. Please log in.")
+                return redirect(url_for("auth.login"))
+
+    return render_template("register.html", token=token)
