@@ -87,3 +87,62 @@ table { width: 100%; border-collapse: collapse; } th, td { text-align: left; pad
 .delete-zone:hover {
     background-color: #b02a37;
 }
+/* User Registration Page */
+
+.auth-container {
+    display: flex;
+    justify-content: center;
+    padding: 40px 15px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 450px;
+    padding: 30px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,.08);
+}
+
+.auth-card h1 {
+    color: var(--brand);
+    text-align: center;
+}
+
+.auth-card label {
+    display: block;
+    margin-top: 15px;
+    font-weight: 600;
+}
+
+.auth-card input:not([type="hidden"]) {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    font: inherit;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+.auth-card button {
+    margin-top: 20px;
+}
+
+.auth-card button:hover {
+    opacity: 0.9;
+}
+
+.signup-link,
+.auth-card p {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.signup-link a,
+.auth-card a {
+    color: var(--brand);
+    font-weight: 600;
+    text-decoration: underline;
+}
